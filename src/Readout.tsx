@@ -1,4 +1,11 @@
-import { formatEmotion, type FaceReadout } from './analysis'
+import {
+  formatEmotion,
+  formatFacing,
+  formatGender,
+  formatLiveReading,
+  type FaceReadout,
+} from './analysis'
+import { MAX_FACES } from './humanClient'
 import type { ScanPhase } from './useFaceScan'
 
 type ReadoutProps = {
@@ -10,6 +17,7 @@ type ReadoutProps = {
 export function Readout({ faces, phase, fps }: ReadoutProps) {
   const live = phase === 'live'
   const primary = faces[0] ?? null
+  const faceWord = faces.length === 1 ? 'face' : 'faces'
 
   return (
     <aside className="flex flex-col gap-4 rounded-[2px] border border-line bg-panel p-5">
@@ -18,13 +26,27 @@ export function Readout({ faces, phase, fps }: ReadoutProps) {
           Plate
         </h2>
         <p className="font-mono text-[11px] text-steel">
-          {live ? `${fps.toFixed(1)} fps · ${faces.length} face${faces.length === 1 ? '' : 's'}` : 'standby'}
+          {live ? `${fps.toFixed(1)} fps · ${faces.length} ${faceWord}` : 'standby'}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Meter label="Age" value={primary?.age !== null && primary?.age !== undefined ? String(primary.age) : '—'} />
-        <Meter label="Emotion" value={formatEmotion(primary?.emotion ?? null)} />
+        <Meter
+          label={faces.length > 1 ? 'Age 01' : 'Age'}
+          value={primary?.age !== null && primary?.age !== undefined ? String(primary.age) : '—'}
+        />
+        <Meter
+          label={faces.length > 1 ? 'Emotion 01' : 'Emotion'}
+          value={formatEmotion(primary?.emotion ?? null)}
+        />
+        <Meter
+          label={faces.length > 1 ? 'Gender 01' : 'Gender'}
+          value={formatGender(primary?.gender ?? null)}
+        />
+        <Meter
+          label={faces.length > 1 ? 'Facing 01' : 'Facing'}
+          value={formatFacing(primary?.facing ?? null)}
+        />
       </div>
 
       <div
@@ -36,10 +58,10 @@ export function Readout({ faces, phase, fps }: ReadoutProps) {
         <p className="mt-2 text-sm text-ivory">
           {!live && 'Camera is closed. No faces are being scanned.'}
           {live && faces.length === 0 && 'No face in frame. Look toward the lens.'}
-          {live && primary && (
+          {live && faces.length === 1 && primary && formatLiveReading(primary)}
+          {live && faces.length > 1 && primary && (
             <>
-              About {primary.age ?? 'unknown'} years old, looking {formatEmotion(primary.emotion).toLowerCase()}
-              {primary.emotionScore !== null ? ` (${primary.emotionScore}%)` : ''}.
+              {faces.length} faces in frame (up to {MAX_FACES}). Face 01: {formatLiveReading(primary)}
             </>
           )}
         </p>
@@ -54,7 +76,9 @@ export function Readout({ faces, phase, fps }: ReadoutProps) {
             >
               <span>Face {String(index + 1).padStart(2, '0')}</span>
               <span>
-                {face.age ?? '—'} · {formatEmotion(face.emotion)}
+                {face.age ?? '—'} · {formatGender(face.gender)} · {formatFacing(face.facing)} ·{' '}
+                {formatEmotion(face.emotion)}
+                {face.emotionScore !== null ? ` ${face.emotionScore}%` : ''}
               </span>
             </li>
           ))}

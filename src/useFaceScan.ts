@@ -147,7 +147,12 @@ export function useFaceScan() {
         }
 
         const interpolated = human.next()
-        const nextFaces = toReadouts(interpolated.face, canvas.width, MIRROR)
+        const nextFaces = toReadouts(
+          interpolated.face,
+          canvas.width,
+          MIRROR,
+          interpolated.gesture,
+        )
         drawFrame(canvas, video, nextFaces, MIRROR)
 
         const now = performance.now()

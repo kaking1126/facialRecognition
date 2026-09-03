@@ -58,27 +58,62 @@ function drawFaceReticle(
   ctx.stroke()
 }
 
+function faceTag(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
+
+function drawIndexBadge(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  index: number,
+) {
+  const tag = faceTag(index)
+  const fontSize = 11
+  ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`
+  const paddingX = 6
+  const width = ctx.measureText(tag).width + paddingX * 2
+  const height = 18
+
+  ctx.fillStyle = BRASS
+  ctx.fillRect(x, y, width, height)
+  ctx.fillStyle = PANEL
+  ctx.textBaseline = 'middle'
+  ctx.fillText(tag, x + paddingX, y + height / 2)
+}
+
 function drawPlate(
   ctx: CanvasRenderingContext2D,
   face: FaceReadout,
+  index: number,
+  canvasWidth: number,
   canvasHeight: number,
 ) {
   const age = face.age === null ? 'age —' : `age ${face.age}`
-  const emotion = ` · ${formatEmotion(face.emotion).toLowerCase()}`
-  const label = `${age}${emotion}`
-  const fontSize = Math.max(13, Math.min(18, face.box.height * 0.08))
+  const gender = face.gender ? ` · ${face.gender}` : ' · gender —'
+  const line1 = `${faceTag(index)} · ${age}${gender}`
+  const facing = face.facing ? `look ${face.facing}` : 'look —'
+  const line2 = `${facing} · ${formatEmotion(face.emotion).toLowerCase()}`
+  const fontSize = Math.max(12, Math.min(15, face.box.height * 0.075))
   ctx.font = `500 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`
   const paddingX = 10
-  const paddingY = 7
-  const textWidth = ctx.measureText(label).width
-  const plateWidth = Math.min(face.box.width, textWidth + paddingX * 2)
-  const plateHeight = fontSize + paddingY * 2
+  const paddingY = 6
+  const lineGap = 3
+  const textWidth = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width)
+  const plateWidth = Math.min(canvasWidth - 16, textWidth + paddingX * 2)
+  const plateHeight = fontSize * 2 + paddingY * 2 + lineGap
   const gap = 8
   let plateY = face.box.y - plateHeight - gap
   if (plateY < 8) {
     plateY = Math.min(face.box.y + face.box.height + gap, canvasHeight - plateHeight - 8)
   }
-  const plateX = face.box.x
+  let plateX = face.box.x
+  if (plateX + plateWidth > canvasWidth - 8) {
+    plateX = canvasWidth - plateWidth - 8
+  }
+  if (plateX < 8) {
+    plateX = 8
+  }
 
   ctx.fillStyle = PANEL
   roundRect(ctx, plateX, plateY, plateWidth, plateHeight, 2)
@@ -89,7 +124,9 @@ function drawPlate(
 
   ctx.fillStyle = IVORY
   ctx.textBaseline = 'middle'
-  ctx.fillText(label, plateX + paddingX, plateY + plateHeight / 2, plateWidth - paddingX * 2)
+  const maxText = plateWidth - paddingX * 2
+  ctx.fillText(line1, plateX + paddingX, plateY + paddingY + fontSize / 2, maxText)
+  ctx.fillText(line2, plateX + paddingX, plateY + paddingY + fontSize + lineGap + fontSize / 2, maxText)
 }
 
 export function drawFrame(
@@ -117,10 +154,11 @@ export function drawFrame(
     ctx.drawImage(video, 0, 0, width, height)
   }
 
-  for (const face of faces) {
+  faces.forEach((face, index) => {
     drawFaceReticle(ctx, face.box.x, face.box.y, face.box.width, face.box.height)
-    drawPlate(ctx, face, height)
-  }
+    drawIndexBadge(ctx, face.box.x, face.box.y, index)
+    drawPlate(ctx, face, index, width, height)
+  })
 }
 
 export function clearFrame(canvas: HTMLCanvasElement) {

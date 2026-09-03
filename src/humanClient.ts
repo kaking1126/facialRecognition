@@ -1,6 +1,8 @@
 import Human from '@vladmandic/human'
 import type { Config } from '@vladmandic/human'
 
+export const MAX_FACES = 6
+
 const config = {
   backend: 'webgl',
   modelBasePath: '/models',
@@ -12,13 +14,15 @@ const config = {
     enabled: true,
     detector: {
       rotation: false,
-      maxDetected: 6,
+      maxDetected: MAX_FACES,
       minConfidence: 0.5,
+      skipFrames: 0,
+      skipTime: 0,
       scale: 1,
     },
     mesh: { enabled: true },
-    description: { enabled: true },
-    emotion: { enabled: true },
+    description: { enabled: true, skipFrames: 5, skipTime: 200 },
+    emotion: { enabled: true, skipFrames: 5, skipTime: 200 },
     iris: { enabled: false },
     attention: { enabled: false },
     antispoof: { enabled: false },
@@ -28,7 +32,7 @@ const config = {
   body: { enabled: false },
   hand: { enabled: false },
   object: { enabled: false },
-  gesture: { enabled: false },
+  gesture: { enabled: true },
   segmentation: { enabled: false },
 } as Partial<Config>
 

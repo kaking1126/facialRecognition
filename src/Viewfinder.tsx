@@ -63,7 +63,7 @@ export function Viewfinder({ videoRef, canvasRef, phase, modelState }: Viewfinde
             <p className="max-w-sm text-sm text-ivory/80">
               {phase === 'booting'
                 ? 'Preparing on-device models. The camera stays off until you start a scan.'
-                : 'Start a scan to draw a square around each face and read age and emotion.'}
+                : 'Start a scan to draw a square around each face and read age, emotion, gender, and look direction.'}
             </p>
           </div>
         )}

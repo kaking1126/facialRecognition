@@ -31,7 +31,7 @@ export default function App() {
             </h1>
             <p className="mt-3 max-w-xl text-base text-steel">
               Real-time face reading from your camera: a square box around each face, plus
-              estimated age and emotion.
+              estimated age, emotion, gender, and look direction.
             </p>
           </div>
 
