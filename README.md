@@ -13,7 +13,13 @@ Live, on-device face reading in the browser: a box around each face, plus estima
 
 The camera feed is processed locally. Video never leaves the browser.
 
-## Run
+## Live demo
+
+https://kaking1126.github.io/facialRecognition/
+
+Pushes to `main` build and deploy via GitHub Pages. Camera access needs HTTPS (Pages provides that) and a browser that allows camera permission.
+
+## Run locally
 
 ```bash
 npm install

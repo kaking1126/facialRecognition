@@ -5,7 +5,7 @@ export const MAX_FACES = 6
 
 const config = {
   backend: 'webgl',
-  modelBasePath: '/models',
+  modelBasePath: `${import.meta.env.BASE_URL}models`,
   warmup: 'face',
   debug: false,
   cacheModels: true,
